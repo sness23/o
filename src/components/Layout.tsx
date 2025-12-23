@@ -6,12 +6,13 @@ interface LayoutProps {
   center: ReactNode
   right: ReactNode
   graphOpen: boolean
+  leftPanelOpen: boolean
 }
 
-export default function Layout({ left, center, right, graphOpen }: LayoutProps) {
+export default function Layout({ left, center, right, graphOpen, leftPanelOpen }: LayoutProps) {
   return (
-    <div className={`layout ${graphOpen ? 'graph-open' : ''}`}>
-      <div className="panel left-panel">
+    <div className={`layout ${graphOpen ? 'graph-open' : ''} ${leftPanelOpen ? '' : 'left-closed'}`}>
+      <div className={`panel left-panel ${leftPanelOpen ? '' : 'hidden'}`}>
         {left}
       </div>
       <div className="panel center-panel">

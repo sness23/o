@@ -9,6 +9,18 @@ import './App.css'
 export default function App() {
   const { selectedFile, setSelectedFile } = useAppStore()
   const [graphOpen, setGraphOpen] = useState(false)
+  const [leftPanelOpen, setLeftPanelOpen] = useState(true)
+
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.shiftKey && e.altKey && e.key.toLowerCase() === 's') {
+        e.preventDefault()
+        setLeftPanelOpen(prev => !prev)
+      }
+    }
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [])
 
   return (
     <Layout
@@ -22,6 +34,7 @@ export default function App() {
         />
       }
       graphOpen={graphOpen}
+      leftPanelOpen={leftPanelOpen}
     />
   )
 }

@@ -10,6 +10,14 @@
   grid-template-columns: 280px 1fr 350px;
 }
 
+.layout.left-closed {
+  grid-template-columns: 0 1fr 0;
+}
+
+.layout.left-closed.graph-open {
+  grid-template-columns: 0 1fr 350px;
+}
+
 .panel {
   height: 100%;
   overflow: hidden;
