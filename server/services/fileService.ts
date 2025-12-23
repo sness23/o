@@ -78,6 +78,12 @@ export class FileService {
 
   async readFile(relativePath: string): Promise<FileContent> {
     const fullPath = this.safePath(relativePath)
+
+    const stat = await fs.stat(fullPath)
+    if (stat.isDirectory()) {
+      throw new Error('Path is a directory, not a file')
+    }
+
     const raw = await fs.readFile(fullPath, 'utf-8')
 
     try {
