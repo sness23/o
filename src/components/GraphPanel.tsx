@@ -133,7 +133,7 @@ export default function GraphPanel({ filePath, isOpen, onToggle }: GraphPanelPro
             <input
               type="range"
               min="1"
-              max="5"
+              max="11"
               value={depth}
               onChange={(e) => setDepth(parseInt(e.target.value))}
             />
