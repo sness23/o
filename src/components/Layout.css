@@ -31,7 +31,7 @@
 }
 
 .layout.left-closed.editor-closed.graph-open {
-  grid-template-columns: 0 0 350px;
+  grid-template-columns: 0 0 1fr;
 }
 
 .panel {
