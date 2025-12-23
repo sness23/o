@@ -1,0 +1,38 @@
+.layout {
+  display: grid;
+  grid-template-columns: 280px 1fr 0;
+  height: 100%;
+  width: 100%;
+  transition: grid-template-columns 0.3s ease;
+}
+
+.layout.graph-open {
+  grid-template-columns: 280px 1fr 350px;
+}
+
+.panel {
+  height: 100%;
+  overflow: hidden;
+}
+
+.left-panel {
+  background: #252526;
+  border-right: 1px solid #3c3c3c;
+  overflow-y: auto;
+}
+
+.center-panel {
+  background: #1e1e1e;
+  display: flex;
+  flex-direction: column;
+}
+
+.right-panel {
+  background: #252526;
+  border-left: 1px solid #3c3c3c;
+  overflow: hidden;
+}
+
+.right-panel:not(.open) {
+  width: 0;
+}

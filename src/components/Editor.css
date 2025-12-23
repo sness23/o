@@ -1,0 +1,39 @@
+.editor-container {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.editor-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 16px;
+  background: #252526;
+  border-bottom: 1px solid #3c3c3c;
+}
+
+.file-name {
+  font-size: 13px;
+  color: #ccc;
+}
+
+.save-indicator {
+  font-size: 11px;
+  color: #888;
+}
+
+.editor-content {
+  flex: 1;
+  overflow: auto;
+}
+
+.editor-content .cm-editor {
+  height: 100%;
+}
+
+.editor-content .cm-scroller {
+  font-family: 'SF Mono', 'Monaco', 'Menlo', monospace;
+  font-size: 14px;
+  line-height: 1.5;
+}
