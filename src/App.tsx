@@ -3,6 +3,7 @@ import Layout from './components/Layout'
 import FileTree from './components/FileTree'
 import Editor from './components/Editor'
 import GraphPanel from './components/GraphPanel'
+import FileSearch from './components/FileSearch'
 import { useAppStore } from './stores/appStore'
 import './App.css'
 
@@ -11,9 +12,17 @@ export default function App() {
   const [graphOpen, setGraphOpen] = useState(false)
   const [leftPanelOpen, setLeftPanelOpen] = useState(true)
   const [editorOpen, setEditorOpen] = useState(true)
+  const [searchOpen, setSearchOpen] = useState(false)
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
+      // Alt+F for file search
+      if (e.altKey && e.key.toLowerCase() === 'f') {
+        e.preventDefault()
+        setSearchOpen(prev => !prev)
+        return
+      }
+
       if (e.shiftKey && e.altKey) {
         if (e.key.toLowerCase() === 's') {
           e.preventDefault()
@@ -32,19 +41,27 @@ export default function App() {
   }, [])
 
   return (
-    <Layout
-      left={<FileTree onFileSelect={setSelectedFile} selectedPath={selectedFile} />}
-      center={<Editor filePath={selectedFile} />}
-      right={
-        <GraphPanel
-          filePath={selectedFile}
-          isOpen={graphOpen}
-          onToggle={() => setGraphOpen(!graphOpen)}
-        />
-      }
-      graphOpen={graphOpen}
-      leftPanelOpen={leftPanelOpen}
-      editorOpen={editorOpen}
-    />
+    <>
+      <Layout
+        left={<FileTree onFileSelect={setSelectedFile} selectedPath={selectedFile} />}
+        center={<Editor filePath={selectedFile} />}
+        right={
+          <GraphPanel
+            filePath={selectedFile}
+            isOpen={graphOpen}
+            onToggle={() => setGraphOpen(!graphOpen)}
+          />
+        }
+        graphOpen={graphOpen}
+        leftPanelOpen={leftPanelOpen}
+        editorOpen={editorOpen}
+      />
+      <FileSearch
+        isOpen={searchOpen}
+        onClose={() => setSearchOpen(false)}
+        onSelect={setSelectedFile}
+        currentPath={selectedFile}
+      />
+    </>
   )
 }

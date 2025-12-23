@@ -123,4 +123,32 @@ export class FileService {
       return false
     }
   }
+
+  async listAllFiles(basePath: string = ''): Promise<string[]> {
+    const files: string[] = []
+
+    const walk = async (dir: string) => {
+      const fullPath = this.safePath(dir)
+      try {
+        const entries = await fs.readdir(fullPath, { withFileTypes: true })
+
+        for (const entry of entries) {
+          if (entry.name.startsWith('.')) continue
+
+          const relativePath = dir ? `${dir}/${entry.name}` : entry.name
+
+          if (entry.isDirectory()) {
+            await walk(relativePath)
+          } else {
+            files.push(relativePath)
+          }
+        }
+      } catch (err) {
+        // Skip directories we can't read
+      }
+    }
+
+    await walk(basePath)
+    return files
+  }
 }

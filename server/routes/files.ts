@@ -47,4 +47,15 @@ router.put('/file', async (req, res) => {
   }
 })
 
+// List all files (for search)
+router.get('/files', async (_req, res) => {
+  try {
+    const files = await fileService.listAllFiles()
+    res.json({ files })
+  } catch (err: any) {
+    console.error('Error listing files:', err)
+    res.status(500).json({ error: err.message })
+  }
+})
+
 export { router as fileRoutes }
