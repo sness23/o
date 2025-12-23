@@ -18,6 +18,22 @@
   grid-template-columns: 0 1fr 350px;
 }
 
+.layout.editor-closed {
+  grid-template-columns: 280px 0 0;
+}
+
+.layout.editor-closed.graph-open {
+  grid-template-columns: 280px 0 350px;
+}
+
+.layout.left-closed.editor-closed {
+  grid-template-columns: 0 0 0;
+}
+
+.layout.left-closed.editor-closed.graph-open {
+  grid-template-columns: 0 0 350px;
+}
+
 .panel {
   height: 100%;
   overflow: hidden;

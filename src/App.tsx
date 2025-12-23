@@ -10,12 +10,21 @@ export default function App() {
   const { selectedFile, setSelectedFile } = useAppStore()
   const [graphOpen, setGraphOpen] = useState(false)
   const [leftPanelOpen, setLeftPanelOpen] = useState(true)
+  const [editorOpen, setEditorOpen] = useState(true)
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.shiftKey && e.altKey && e.key.toLowerCase() === 's') {
-        e.preventDefault()
-        setLeftPanelOpen(prev => !prev)
+      if (e.shiftKey && e.altKey) {
+        if (e.key.toLowerCase() === 's') {
+          e.preventDefault()
+          setLeftPanelOpen(prev => !prev)
+        } else if (e.key.toLowerCase() === 'g') {
+          e.preventDefault()
+          setGraphOpen(prev => !prev)
+        } else if (e.key.toLowerCase() === 'x') {
+          e.preventDefault()
+          setEditorOpen(prev => !prev)
+        }
       }
     }
     window.addEventListener('keydown', handleKeyDown)
@@ -35,6 +44,7 @@ export default function App() {
       }
       graphOpen={graphOpen}
       leftPanelOpen={leftPanelOpen}
+      editorOpen={editorOpen}
     />
   )
 }

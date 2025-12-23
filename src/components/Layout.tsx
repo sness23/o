@@ -7,15 +7,23 @@ interface LayoutProps {
   right: ReactNode
   graphOpen: boolean
   leftPanelOpen: boolean
+  editorOpen: boolean
 }
 
-export default function Layout({ left, center, right, graphOpen, leftPanelOpen }: LayoutProps) {
+export default function Layout({ left, center, right, graphOpen, leftPanelOpen, editorOpen }: LayoutProps) {
+  const classes = [
+    'layout',
+    graphOpen ? 'graph-open' : '',
+    leftPanelOpen ? '' : 'left-closed',
+    editorOpen ? '' : 'editor-closed',
+  ].filter(Boolean).join(' ')
+
   return (
-    <div className={`layout ${graphOpen ? 'graph-open' : ''} ${leftPanelOpen ? '' : 'left-closed'}`}>
+    <div className={classes}>
       <div className={`panel left-panel ${leftPanelOpen ? '' : 'hidden'}`}>
         {left}
       </div>
-      <div className="panel center-panel">
+      <div className={`panel center-panel ${editorOpen ? '' : 'hidden'}`}>
         {center}
       </div>
       <div className={`panel right-panel ${graphOpen ? 'open' : ''}`}>
