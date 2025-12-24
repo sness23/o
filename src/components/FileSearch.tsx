@@ -1,5 +1,5 @@
 import { useEffect, useState, useRef, useMemo } from 'react'
-import Fuse from 'fuse.js'
+import FlexSearch from 'flexsearch'
 import './FileSearch.css'
 
 interface FileSearchProps {
@@ -15,6 +15,7 @@ export default function FileSearch({ isOpen, onClose, onSelect, currentPath }: F
   const [selectedIndex, setSelectedIndex] = useState(0)
   const [loading, setLoading] = useState(false)
   const inputRef = useRef<HTMLInputElement>(null)
+  const indexRef = useRef<FlexSearch.Index | null>(null)
 
   // Load files when opened
   useEffect(() => {
@@ -23,7 +24,19 @@ export default function FileSearch({ isOpen, onClose, onSelect, currentPath }: F
       fetch('/api/files')
         .then(res => res.json())
         .then(data => {
-          setFiles(data.files || [])
+          const fileList = data.files || []
+          setFiles(fileList)
+
+          // Build FlexSearch index
+          const index = new FlexSearch.Index({
+            tokenize: 'forward',
+            resolution: 3,
+          })
+          fileList.forEach((file: string, i: number) => {
+            index.add(i, file)
+          })
+          indexRef.current = index
+
           setLoading(false)
         })
         .catch(() => setLoading(false))
@@ -38,15 +51,6 @@ export default function FileSearch({ isOpen, onClose, onSelect, currentPath }: F
       setTimeout(() => inputRef.current?.focus(), 10)
     }
   }, [isOpen])
-
-  // Setup Fuse.js
-  const fuse = useMemo(() => {
-    return new Fuse(files, {
-      threshold: 0.4,
-      distance: 100,
-      includeScore: true,
-    })
-  }, [files])
 
   // Get current directory for prioritization
   const currentDir = currentPath ? currentPath.split('/').slice(0, -1).join('/') : ''
@@ -65,20 +69,23 @@ export default function FileSearch({ isOpen, onClose, onSelect, currentPath }: F
       return sorted.slice(0, 50)
     }
 
-    const fuseResults = fuse.search(query)
+    if (!indexRef.current) return []
+
+    // FlexSearch returns array of indices
+    const matches = indexRef.current.search(query, { limit: 100 }) as number[]
+    const matchedFiles = matches.map(i => files[i])
 
     // Prioritize current directory matches
-    return fuseResults
+    return matchedFiles
       .sort((a, b) => {
-        const aInCurrent = a.item.startsWith(currentDir + '/') || a.item.startsWith(currentDir)
-        const bInCurrent = b.item.startsWith(currentDir + '/') || b.item.startsWith(currentDir)
+        const aInCurrent = a.startsWith(currentDir + '/') || a.startsWith(currentDir)
+        const bInCurrent = b.startsWith(currentDir + '/') || b.startsWith(currentDir)
         if (aInCurrent && !bInCurrent) return -1
         if (!aInCurrent && bInCurrent) return 1
-        return (a.score || 0) - (b.score || 0)
+        return 0
       })
       .slice(0, 50)
-      .map(r => r.item)
-  }, [query, fuse, files, currentDir])
+  }, [query, files, currentDir])
 
   // Keyboard navigation
   useEffect(() => {
