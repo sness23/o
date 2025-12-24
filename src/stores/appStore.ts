@@ -1,15 +1,17 @@
 import { create } from 'zustand'
 
 interface AppState {
-  selectedFile: string | null
-  setSelectedFile: (path: string | null) => void
+  selectedPath: string | null
+  isDirectory: boolean
+  setSelectedPath: (path: string | null, isDirectory: boolean) => void
   expandedDirs: Set<string>
   toggleDir: (path: string) => void
 }
 
 export const useAppStore = create<AppState>((set) => ({
-  selectedFile: null,
-  setSelectedFile: (path) => set({ selectedFile: path }),
+  selectedPath: null,
+  isDirectory: false,
+  setSelectedPath: (path, isDirectory) => set({ selectedPath: path, isDirectory }),
   expandedDirs: new Set<string>(),
   toggleDir: (path) => set((state) => {
     const newExpanded = new Set(state.expandedDirs)

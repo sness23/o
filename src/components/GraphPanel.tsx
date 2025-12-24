@@ -16,11 +16,12 @@ interface GraphLink {
 
 interface GraphPanelProps {
   filePath: string | null
+  isDirectory: boolean
   isOpen: boolean
   onToggle: () => void
 }
 
-export default function GraphPanel({ filePath, isOpen, onToggle }: GraphPanelProps) {
+export default function GraphPanel({ filePath, isDirectory, isOpen, onToggle }: GraphPanelProps) {
   const svgRef = useRef<SVGSVGElement>(null)
   const [depth, setDepth] = useState(3)
   const [nodes, setNodes] = useState<GraphNode[]>([])
@@ -28,9 +29,13 @@ export default function GraphPanel({ filePath, isOpen, onToggle }: GraphPanelPro
 
   useEffect(() => {
     if (filePath && isOpen) {
-      loadGraph(filePath, depth)
+      if (isDirectory) {
+        loadDirectoryGraph(filePath)
+      } else {
+        loadGraph(filePath, depth)
+      }
     }
-  }, [filePath, depth, isOpen])
+  }, [filePath, depth, isOpen, isDirectory])
 
   const loadGraph = async (path: string, d: number) => {
     try {
@@ -40,6 +45,17 @@ export default function GraphPanel({ filePath, isOpen, onToggle }: GraphPanelPro
       setLinks(data.links || [])
     } catch (err) {
       console.error('Failed to load graph:', err)
+    }
+  }
+
+  const loadDirectoryGraph = async (path: string) => {
+    try {
+      const response = await fetch(`/api/graph/directory?path=${encodeURIComponent(path)}`)
+      const data = await response.json()
+      setNodes(data.nodes || [])
+      setLinks(data.links || [])
+    } catch (err) {
+      console.error('Failed to load directory graph:', err)
     }
   }
 
@@ -127,7 +143,7 @@ export default function GraphPanel({ filePath, isOpen, onToggle }: GraphPanelPro
         <button className="toggle-btn" onClick={onToggle}>
           {isOpen ? '>' : '<'} Graph
         </button>
-        {isOpen && (
+        {isOpen && !isDirectory && (
           <div className="depth-control">
             <label>Depth: {depth}</label>
             <input
@@ -137,6 +153,11 @@ export default function GraphPanel({ filePath, isOpen, onToggle }: GraphPanelPro
               value={depth}
               onChange={(e) => setDepth(parseInt(e.target.value))}
             />
+          </div>
+        )}
+        {isOpen && isDirectory && (
+          <div className="depth-control">
+            <label>Directory: {filePath}</label>
           </div>
         )}
       </div>

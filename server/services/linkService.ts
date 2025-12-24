@@ -98,6 +98,72 @@ export class LinkService {
     }
   }
 
+  async getDirectoryGraph(dirPath: string): Promise<Graph> {
+    const nodes: Map<string, GraphNode> = new Map()
+    const links: GraphLink[] = []
+
+    const fullDir = this.safePath(dirPath)
+
+    // Get all .md files in directory
+    const mdFiles: string[] = []
+    const walkDir = async (dir: string, relativeTo: string) => {
+      try {
+        const entries = await fs.readdir(dir, { withFileTypes: true })
+        for (const entry of entries) {
+          if (entry.name.startsWith('.')) continue
+          const fullPath = path.join(dir, entry.name)
+          const relPath = path.join(relativeTo, entry.name)
+
+          if (entry.isDirectory()) {
+            await walkDir(fullPath, relPath)
+          } else if (entry.name.endsWith('.md')) {
+            mdFiles.push(relPath)
+          }
+        }
+      } catch (err) {
+        // Skip unreadable directories
+      }
+    }
+
+    await walkDir(fullDir, dirPath)
+
+    // Create nodes for all md files
+    for (const file of mdFiles) {
+      nodes.set(file, {
+        id: file,
+        name: path.basename(file, '.md'),
+        depth: 0,
+        exists: true,
+      })
+    }
+
+    // Find links between files in this directory
+    for (const file of mdFiles) {
+      try {
+        const fileLinks = await this.getLinks(file)
+        for (const link of fileLinks) {
+          const resolvedPath = this.resolveLink(file, link.target)
+          const normalizedPath = resolvedPath.endsWith('.md') ? resolvedPath : `${resolvedPath}.md`
+
+          // Only include links to files within this directory
+          if (nodes.has(normalizedPath)) {
+            links.push({
+              source: file,
+              target: normalizedPath,
+            })
+          }
+        }
+      } catch (err) {
+        // Skip files we can't read
+      }
+    }
+
+    return {
+      nodes: Array.from(nodes.values()),
+      links,
+    }
+  }
+
   async getGraph(relativePath: string, maxDepth: number): Promise<Graph> {
     const nodes: Map<string, GraphNode> = new Map()
     const links: GraphLink[] = []

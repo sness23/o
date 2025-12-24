@@ -10,15 +10,14 @@ interface FileNode {
 }
 
 interface FileTreeProps {
-  onFileSelect: (path: string | null) => void
+  onFileSelect: (path: string | null, isDirectory: boolean) => void
   selectedPath: string | null
 }
 
 function Node({ node, style, dragHandle }: NodeRendererProps<FileNode>) {
   const handleClick = () => {
-    if (node.data.isLeaf) {
-      node.select()
-    } else {
+    node.select()
+    if (!node.data.isLeaf) {
       node.toggle()
     }
   }
@@ -86,8 +85,8 @@ export default function FileTree({ onFileSelect, selectedPath }: FileTreeProps) 
   }, [])
 
   const handleSelect = useCallback((nodes: any[]) => {
-    if (nodes.length > 0 && nodes[0].data.isLeaf) {
-      onFileSelect(nodes[0].id)
+    if (nodes.length > 0) {
+      onFileSelect(nodes[0].id, !nodes[0].data.isLeaf)
     }
   }, [onFileSelect])
 

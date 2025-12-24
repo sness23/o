@@ -8,7 +8,7 @@ import { useAppStore } from './stores/appStore'
 import './App.css'
 
 export default function App() {
-  const { selectedFile, setSelectedFile } = useAppStore()
+  const { selectedPath, isDirectory, setSelectedPath } = useAppStore()
   const [graphOpen, setGraphOpen] = useState(false)
   const [leftPanelOpen, setLeftPanelOpen] = useState(true)
   const [editorOpen, setEditorOpen] = useState(true)
@@ -43,11 +43,12 @@ export default function App() {
   return (
     <>
       <Layout
-        left={<FileTree onFileSelect={setSelectedFile} selectedPath={selectedFile} />}
-        center={<Editor filePath={selectedFile} />}
+        left={<FileTree onFileSelect={setSelectedPath} selectedPath={selectedPath} />}
+        center={<Editor filePath={isDirectory ? null : selectedPath} />}
         right={
           <GraphPanel
-            filePath={selectedFile}
+            filePath={selectedPath}
+            isDirectory={isDirectory}
             isOpen={graphOpen}
             onToggle={() => setGraphOpen(!graphOpen)}
           />
@@ -59,8 +60,8 @@ export default function App() {
       <FileSearch
         isOpen={searchOpen}
         onClose={() => setSearchOpen(false)}
-        onSelect={setSelectedFile}
-        currentPath={selectedFile}
+        onSelect={(path) => setSelectedPath(path, false)}
+        currentPath={selectedPath}
       />
     </>
   )
